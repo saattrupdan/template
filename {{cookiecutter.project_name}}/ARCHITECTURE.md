@@ -1,56 +1,111 @@
-# Architecture: {{ cookiecutter.project_name }}
+# Architecture Overview
 
 {{ cookiecutter.project_description }}
 
-## How to adapt this outline
+This template follows the sections in [architecture.md](https://architecture.md).
+Replace bracketed fields and prompts with verified project details. Repeat component,
+store and integration entries as needed; rename or remove irrelevant sections. Do not
+add services, layers or infrastructure just to fill the template. Remove these
+instructions once adapted, and update this document as the implementation evolves.
 
-This is an unfilled architecture outline, not a prescribed system design. Replace the
-writing prompts below with verified facts about the project as it takes shape. Rename,
-merge or remove sections that do not help readers navigate or safely change the system.
-Do not introduce services, layers, databases or deployment infrastructure merely to
-match this outline. A small project may need only a few paragraphs.
+## 1. Project Structure
 
-Inspired by [architecture.md](https://architecture.md), without its example topology.
-Keep this document focused on the current system; label proposals separately and link
-to their ADRs. Remove these adaptation instructions once the outline has been filled in.
+[Insert a concise directory tree or list of the important paths and responsibilities.]
 
-## Purpose and boundaries
+Organise the map by the functional areas that actually exist. Identify entry points,
+importable modules, scripts, tests and configuration where relevant; do not assume a
+frontend/backend split or list every file.
 
-Describe what the system does, who or what uses it, and what is outside its scope.
-Identify its entry points and important boundaries with other systems.
+## 2. High-Level System Diagram
 
-## Code map and responsibilities
+[Insert a small system context or component diagram, or a clear text description.]
 
-Identify the major modules or functional areas, their responsibilities, important
-paths and public interfaces. Explain dependency direction and ownership where these
-are not obvious. Describe the organisation that actually exists, not a target layout.
+Show users or callers, major components, external systems and important boundaries.
+Trace the main data flow from input to output, including significant state changes
+and failure boundaries. A single-process project need not be drawn as services.
 
-## Execution and data flow
+## 3. Core Components
 
-Trace the main workflow from input to output, including important calls, state changes
-and failure boundaries. Add a small diagram only if it clarifies the interactions.
+Repeat the following entry for each significant module, application, pipeline or
+service. Use the actual component names as subheadings, not prescribed layers.
 
-## State and external dependencies
+### [Component Name]
 
-If applicable, describe persistent data, ownership, lifecycle and external integrations.
-Explain relevant contracts and failure handling. Omit this section if there are none.
+- **Responsibility:** [Purpose and behaviour owned by this component.]
+- **Location and entry points:** [Source paths and public interfaces.]
+- **Technologies:** [Relevant languages, frameworks or libraries.]
+- **Dependencies and interactions:** [Callers, collaborators and dependency direction.]
+- **Execution or deployment:** [How and where this component runs, if applicable.]
 
-## Runtime and deployment
+## 4. Data Stores
 
-Describe how the project actually runs and is deployed, including process boundaries
-and configuration sources where relevant. Link to setup instructions rather than
-copying them. Do not invent a hosting platform or deployment model.
+[Describe persistent storage, or state that the project has none.]
 
-## Constraints and security
+Repeat for each relevant store:
 
-Record invariants that changes must preserve, such as compatibility, trust boundaries,
-authorisation, sensitive-data handling or performance requirements. Document verified
-constraints, not aspirational guarantees.
+- **Name and type:** [Store name and storage technology.]
+- **Purpose and ownership:** [Data held and the component responsible for it.]
+- **Key schemas or collections:** [Important entities, without a full schema dump.]
+- **Lifecycle:** [Creation, migrations, retention and deletion where relevant.]
 
-## References and decisions
+## 5. External Integrations / APIs
 
-- [README.md](README.md): setup and usage.
-- [AGENTS.md](AGENTS.md): repository working instructions and check commands.
-- [docs/adr/](docs/adr/): significant decisions, alternatives and consequences.
+[Describe external dependencies, or state that the project has none.]
 
-Link individual ADRs as decisions are recorded. Link the project glossary if one exists.
+Repeat for each integration:
+
+- **Service:** [External system or API name.]
+- **Purpose:** [Why the project uses it.]
+- **Integration method:** [Protocol, SDK and owning module.]
+- **Contract and failure handling:** [Relevant limits, retries and failure behaviour.]
+
+## 6. Deployment & Infrastructure
+
+- **Runtime or hosting:** [Local execution, hosting platform or deployment environment.]
+- **Key infrastructure:** [Processes, containers and managed resources actually used.]
+- **Configuration:** [Configuration sources and secret delivery; never secret values.]
+- **CI/CD pipeline:** [Workflow locations and build, release and deployment stages.]
+- **Monitoring and logging:** [Operational signals and where they are collected.]
+
+Mark non-applicable fields accordingly; do not invent a cloud deployment.
+
+## 7. Security Considerations
+
+- **Trust boundaries:** [Untrusted inputs and sensitive operations or data.]
+- **Authentication:** [Identity mechanisms, if applicable.]
+- **Authorisation:** [Access rules and where they are enforced.]
+- **Data protection:** [Sensitive-data handling and encryption actually implemented.]
+- **Invariants:** [Security and compatibility constraints changes must preserve.]
+
+Document verified protections and known limitations, not aspirational guarantees.
+
+## 8. Development & Testing Environment
+
+- **Local setup:** See [README.md](README.md) for setup and usage.
+- **Check commands:** See [AGENTS.md](AGENTS.md) for repository working instructions.
+- **Testing frameworks:** [Frameworks and locations of relevant test suites.]
+- **Code quality tools:** [Formatters, linters and type checkers actually configured.]
+- **Environment constraints:** [Required runtimes, local services and test isolation.]
+
+Link authoritative instructions rather than duplicating their procedures.
+
+## 9. Future Considerations / Roadmap
+
+[List known architectural debt or proposed changes, or state that none are recorded.]
+
+Clearly distinguish proposals from the implemented architecture. Link significant
+choices to records in [docs/adr/](docs/adr/), including their status, alternatives and
+consequences. Do not treat roadmap items as accepted architectural constraints.
+
+## 10. Project Identification
+
+- **Project name:** {{ cookiecutter.project_name }}
+- **Repository:** https://github.com/{{ cookiecutter.github_org }}/{{ cookiecutter.project_name }}
+- **Primary contact/team:** {{ cookiecutter.author_name }}
+- **Date of last update:** [YYYY-MM-DD]
+
+## 11. Glossary / Acronyms
+
+[Define project-specific terms and acronyms, or link the existing project glossary.]
+
+- **[Term or acronym]:** [Meaning in this project.]
