@@ -2,129 +2,74 @@
 
 {{ cookiecutter.project_description }}
 
-## Python Conventions
+## Working in this repository
 
-### Development Workflow
+- Read [ARCHITECTURE.md](ARCHITECTURE.md) and relevant records in [docs/adr/](docs/adr/)
+  before substantive planning or code changes. If the architecture document is still
+  an outline, inspect the implementation rather than treating prompts as constraints.
+- Keep this file specific to the project as it evolves. Use it for working instructions,
+  not architecture narratives or duplicated setup guides.
+- Follow [README.md](README.md) for setup and usage.
+{% if cookiecutter.open_source == 'y' -%}
+- Follow [CONTRIBUTING.md](CONTRIBUTING.md) for contribution procedures.
+{% endif %}
+## Environment and commands
 
-- Use `uv run` for all script and command execution
-- Use `pyproject.toml`, not `requirements.txt` for dependency management
-- Do not read entire files, find the relevant line(s) with command-line tools, and only
-  read those lines
+- Use Python {{ cookiecutter.python_version }} or newer, within the supported range in
+  `pyproject.toml`. Use `uv run` for Python commands and scripts.
+- Install dependencies with `uv sync --all-extras --all-groups`.
+- Add dependencies with `uv add <package>` or `uv add --group=dev <package>`.
+- Run `make check` for formatters, linters and type checks. It can modify files and
+  stages all changes before resetting the index. Inspect the diff afterwards.
+- Run `uv run pytest` for tests without the commit side effect of `make test`.
+- `make test` also updates the coverage badge, stages `README.md` and creates a commit.
+  Include generated badge changes when using this target.
+{% if cookiecutter.include_frontend == 'y' -%}
+- Install frontend dependencies with `npm install`. Run `npm run check` for frontend
+  checks; `make check` also runs them.
+{% endif %}
+## Code conventions
 
-### Code Organisation
+- Keep modules focused and cohesive; do not split them to meet arbitrary size targets
+  or introduce layers without a demonstrated need.
+- Put importable Python code in `src/{{ cookiecutter.project_name }}/`, executable
+  Python scripts in `src/scripts/`, and tests in `tests/`.
+- Prefer relative imports within the package and absolute imports in scripts and tests.
+- Keep imports at the top unless avoiding a demonstrated circular import.
+- Use the existing formatters and an 88-character line-length target.
+- Type function and method signatures and meaningful data structures. Use modern syntax
+  such as `list[T]`, `X | Y` and `X | None`; use `None` for normal no-value returns and
+  `t.Never` for functions that never return normally.
+- Use `import typing as t` and `import collections.abc as c` for their respective types.
+  Do not use `Any` or unconstrained type variables to hide unknown data; validate or
+  narrow it at boundaries.
+- Prefer keyword arguments, f-strings and a leading underscore for private helpers.
+- Use logging for diagnostics; reserve `print` for intentional command-line output.
+- Do not add code comments. Put design rationale in ADRs; use Google-style docstrings
+  for meaningful API contracts, not to restate names or types.
 
-- Keep modules focused and cohesive
-- Prefer many small modules over few large ones
-- All code modules are in the `src/<project_name>` directory. These are not executed but
-  are imported by the scripts
-- All scripts are in the `src/scripts` directory. These are executed with `uv run`
-- All tests are in the `tests/` directory
-- Configs are sometimes available and if so, they are in the `config/` directory
-- There will always be a `pyproject.toml` file in the root directory
-- Use `uv add <package>` to add packages to the project, do not just add them manually
-  to `pyproject.toml`. Add development dependencies with `uv add --group=dev <package>`
-- Use the `make tree` command to see the directory structure
+## Testing and safety
 
-### Code Quality
+- Test observable behaviour through public interfaces, not private helpers or source
+  text. Prefer real dependencies; necessary doubles must model the exercised contract.
+- Run relevant tests against the final changes and report commands, results and any
+  checks not run. Preserve useful coverage during refactors.
+- Never commit secrets, local environment files or runtime data. Use `.env.example`
+  for configuration names and safe example values.
+- Inspect automation before running it: `make install` configures Git and can create
+  an initial commit; `make docker` invokes installation first.
 
-#### Quality Checkers
+## Architecture and decisions
 
-- Run `make check` to run formatters, linters and type checkers.
-- Run tests with `make test`.
-
-#### General Code Conventions
-
-- Code should always fit within 88 characters
-- All imports should happen at the top of each file. The only excuse for not doing this
-  is if the import would cause a circular import, in which case this should be stated in
-  a comment next to the import statement
-- Never use the old %-style string formatting. Use f-strings instead
-- Never use `print` statements - use a logger instead
-- Functions and classes in a module or script should be ordered from the most high-level
-  to the most low-level. For example, if a function is a helper function that is only
-  used by another function, then the helper function should come after the function that
-  uses it. If there is a `main` function, then it should always be first
-- When we import things in modules from other modules in the package, we always do it
-  using relative imports:
-
-  ```python title="src/mypackage/module.py"
-  from .another_module import some_function
-  ```
-
-- When we import things in scripts from other modules or other scripts, we always do it
-  using absolute imports:
-
-  ```python title="src/scripts/script.py"
-  from mypackage.module import some_function
-  from another_script import some_other_function
-  ```
-
-  This also holds when we're importing things from modules in our tests.
-
-#### Type Hints
-
-- Fully type-annotate all functions, methods, and variables
-- Target Python 3.12+ syntax:
-  - Use `list[T]`, `dict[K, V]`, `set[T]` (not `List`, `Dict`, `Set` from typing)
-  - Use `X | Y` for unions (not `Union[X, Y]`)
-  - Use `X | None` for optional types (not `Optional[X]`)
-- Always use `import typing as t` and use the `t.` prefix for types from the typing
-  module, such as `t.Literal`, `t.TypeAlias` or `t.TYPE_CHECKING`
-- For `Iterable`, `Generator` and `Callable`, use these from the `collections.abc`
-  module, not from `typing`. Import this as `import collections.abc as c` and refer to
-  the types as `c.Iterable`, `c.Generator` and `c.Callable`, etc.
-- Try not to use the `Any` type. You can often use`t.TypeVar` instead, but always give
-  such type variables meaningful names, and not just single letter names like `T`. The
-  main place where `Any` types can be acceptable is as the return type of a dictionary
-  with mixed outputs, e.g., `dict[str, t.Any]`, since otherwise you would encounter
-  issues with the type checker. Note that `list[t.Any]` is not okay.
-- Use the `None` return type for functions that do not return anything. Never use the
-  `NoReturn` type.
-
-#### Functions
-
-- Use a single leading underscore (`_`) for protected functions which should not be
-  imported from outside the module, or for protected methods which should not be used
-  outside the class they are defined in
-- Always use keyword arguments when calling functions, never positional arguments
-- Example:
-
-  ```python
-  def process_items(items: list[Item]) -> list[Result]:
-      ...
-
-  process_items(items=items)
-  ```
-
-### Documentation
-
-- Avoid tutorial-style `#` comments that explain what code does.
-- Comments should explain **why**, not **what** (the code itself should be
-  self-explanatory)
-- Use Google-style docstrings for all public functions, classes, and modules.
-- Always include a newline after the name of each argument and exception in the
-  docstring.
-- Always prefer ascii characters over unicode (e.g., arrows as -> over →)
-- Example:
-
-  ```python
-  def process_items(items: list[Item], log: bool) -> list[Result]:
-      """Process items and return results.
-
-      Args:
-          items:
-            List of items to process.
-          log:
-            Whether to log progress.
-
-      Returns:
-          List of processed results.
-
-      Raises:
-          ValueError:
-            If items list is empty.
-      """
-      if log:
-          logger.info("Processing items")
-      return batch_process(items=items)
-  ```
+- Keep `ARCHITECTURE.md` a concise map of the implemented system. Adapt its outline to
+  this project; remove irrelevant sections instead of adding components to fill them.
+- Update architecture documentation in the same change when structure, interfaces,
+  data flows or constraints change. Pass relevant constraints to delegated agents.
+- Record significant architectural choices and durable tradeoffs in `docs/adr/`, not
+  routine implementation details. Use `0001-short-decision-title.md`, then the next
+  available number, unless existing records establish another convention.
+- Include status, date, context, options considered, decision and consequences. Mark
+  unresolved choices Proposed, not Accepted.
+- Preserve accepted rationale as history. When replacing a decision, add a new record,
+  mark the old one Superseded, and link both ways. Link relevant records from
+  `ARCHITECTURE.md`.
