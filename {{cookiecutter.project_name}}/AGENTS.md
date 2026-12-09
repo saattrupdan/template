@@ -63,8 +63,8 @@
   checks not run. Preserve useful coverage during refactors.
 - Never commit secrets, local environment files or runtime data. Use `.env.example`
   for configuration names and safe example values.
-- Inspect automation before running it: `make install` configures Git and can create
-  an initial commit; `make docker` invokes installation first.
+- Inspect automation before running it: `make install` configures Git and installs
+  pre-commit hooks; `make docker` invokes installation first.
 
 ## Architecture and decisions
 

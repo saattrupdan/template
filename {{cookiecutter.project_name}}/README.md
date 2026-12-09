@@ -17,8 +17,8 @@
 
 ### Installation
 
-1. Run `make install`, which sets up a virtual environment and all Python dependencies
-   therein.
+1. Run `make install`, which sets up a virtual environment, installs all Python
+   dependencies and installs pre-commit hooks.
 2. Run `source .venv/bin/activate` to activate the virtual environment.
 
 ### Adding and Removing Packages
@@ -45,7 +45,8 @@ uv pip list
 
 The project includes the following convenience commands:
 
-- `make install`: Install the project and its dependencies in a virtual environment.
+- `make install`: Install the project and its dependencies in a virtual environment,
+  and install pre-commit hooks.
 - `make install-pre-commit`: Install pre-commit hooks for linting, formatting and type
   checking.
 - `make check`: Lint and format the code using `ruff`, and type check using `ty`.

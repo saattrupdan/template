@@ -111,6 +111,19 @@ class TemplateGenerationTest(unittest.TestCase):
                     check=True,
                 )
                 root = Path(temporary_directory) / project_name
+                for target in ("install", "install-non-interactive"):
+                    with self.subTest(project=project_name, target=target):
+                        plan = subprocess.run(
+                            ["make", "--dry-run", target],
+                            cwd=root,
+                            check=True,
+                            capture_output=True,
+                            text=True,
+                        ).stdout
+                        self.assertIn("uv run pre-commit install", plan)
+                        self.assertIn("uv run pre-commit autoupdate", plan)
+                        self.assertNotIn("git commit", plan)
+                        self.assertNotIn("git remote add", plan)
                 self.assertTrue((root / "docs/tasks.md").is_file())
                 self.assertIn(
                     "[docs/tasks.md](docs/tasks.md)", (root / "AGENTS.md").read_text()
