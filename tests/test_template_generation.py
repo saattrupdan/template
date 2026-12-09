@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+from itertools import product
 from pathlib import Path
 
 import yaml
@@ -79,6 +80,53 @@ class TemplateGenerationTest(unittest.TestCase):
                 self.assertEqual(
                     (project_root / "LICENSE").exists(),
                     open_source == "y",
+                )
+
+    def test_task_tracking_and_rulecast_across_project_variants(self) -> None:
+        """Generated projects have task tracking and self-installing Rulecast."""
+        cookiecutter = shutil.which("cookiecutter")
+        if cookiecutter is None:
+            self.fail("cookiecutter must be installed to run generation tests")
+
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            for public, frontend, database in product(("y", "n"), repeat=3):
+                project_name = f"project_{public}_{frontend}_{database}"
+                subprocess.run(
+                    [
+                        cookiecutter,
+                        str(TEMPLATE_ROOT),
+                        "--no-input",
+                        "--output-dir",
+                        temporary_directory,
+                        f"project_name={project_name}",
+                        "project_description=A generated test project",
+                        "author_name=Template Test",
+                        "email=template@example.com",
+                        "github_org=example-org",
+                        f"open_source={public}",
+                        f"include_frontend={frontend}",
+                        f"include_database={database}",
+                    ],
+                    cwd=TEMPLATE_ROOT,
+                    check=True,
+                )
+                root = Path(temporary_directory) / project_name
+                self.assertTrue((root / "docs/tasks.md").is_file())
+                self.assertIn(
+                    "[docs/tasks.md](docs/tasks.md)", (root / "AGENTS.md").read_text()
+                )
+                config = yaml.safe_load((root / ".pre-commit-config.yaml").read_text())
+                mirror = [
+                    entry
+                    for entry in config["repos"]
+                    if entry["repo"] == "https://github.com/syv-ai/rulecast-pre-commit"
+                ]
+                self.assertEqual(len(mirror), 1)
+                self.assertEqual(mirror[0]["rev"], "v0.20.1")
+                self.assertEqual(mirror[0]["hooks"], [{"id": "rulecast"}])
+                self.assertEqual(
+                    yaml.safe_load((root / ".rulecast-config.yaml").read_text()),
+                    {"repos": []},
                 )
 
     def _assert_hosted_runners(

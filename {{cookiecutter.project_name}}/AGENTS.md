@@ -10,6 +10,11 @@
 - Keep this file specific to the project as it evolves. Use it for working instructions,
   not architecture narratives or duplicated setup guides.
 - Follow [README.md](README.md) for setup and usage.
+- Read [docs/tasks.md](docs/tasks.md) before starting work. Keep its long-term goals
+  and current subtasks up to date as scope, progress or blockers change. Remove
+  completed tasks; do not keep checked-off items or a completion log. Record
+  significant architectural decisions in new ADRs when relevant, not routine task
+  completions.
 {% if cookiecutter.open_source == 'y' -%}
 - Follow [CONTRIBUTING.md](CONTRIBUTING.md) for contribution procedures.
 {% endif %}
@@ -22,6 +27,8 @@
 - Run `make check` for formatters, linters and type checks. It can modify files and
   stages all changes before resetting the index. Inspect the diff afterwards.
 - Run `uv run pytest` for tests without the commit side effect of `make test`.
+- Rulecast is installed automatically by pre-commit in an isolated environment.
+  `.rulecast-config.yaml` starts with no rules; add agreed rules there as needed.
 - `make test` also updates the coverage badge, stages `README.md` and creates a commit.
   Include generated badge changes when using this target.
 {% if cookiecutter.include_frontend == 'y' -%}

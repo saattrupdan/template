@@ -29,6 +29,10 @@ Read [README.md](README.md) for usage and root development checks.
 - Keep generated `ARCHITECTURE.md` adaptable. Do not prescribe services, layers or
   infrastructure merely to fill the outline.
 - Keep generated ADRs in `docs/adr/` and preserve its `.gitkeep` in new projects.
+- Keep generated `docs/tasks.md` focused on long-term goals and active subtasks.
+  Remove completed tasks; record significant decisions in new ADRs when relevant.
+- Keep the generated Rulecast hook self-installing through `rulecast-pre-commit`;
+  projects must not need a global install or a `package.json` to run it.
 - Read applicable architecture documents and ADRs before substantive changes; update
   them alongside changes that make them stale.
 - Do not add code comments. Put significant design rationale in ADRs.

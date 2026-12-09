@@ -12,6 +12,7 @@
     "_pytest_version": "8.4.1",
     "_pytest_cov_version": "6.2.1",
     "_pre_commit_version": "4.3.0",
+    "_rulecast_version": "0.20.1",
     "_pip_version": "25.3.0",
     "_readme_coverage_badger_version": "1.0.1",
     "_click_version": "8.2.1",
