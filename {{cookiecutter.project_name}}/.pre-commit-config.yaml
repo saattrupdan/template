@@ -53,14 +53,10 @@ repos:
   hooks:
   -   id: nbstripout
 
-- repo: local
+- repo: https://github.com/astral-sh/ty-pre-commit
+  rev: v{{ cookiecutter._ty_version }}
   hooks:
-  -   id: ty-check
-      name: ty (type checking)
-      entry: uv run ty check
-      language: system
-      pass_filenames: false
-      types: [python]
+    - id: ty
 
 - repo: https://github.com/DavidAnson/markdownlint-cli2
   rev: v{{ cookiecutter._markdownlint_version }}
